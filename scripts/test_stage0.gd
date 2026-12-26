@@ -46,5 +46,6 @@ func _process(_delta: float) -> void:
 
 func _on_tap_pressed() -> void:
   tap_count += 1
-  _status_label.text = "Taps: %d (OK!)" % tap_count
+  if _status_label != null:
+    _status_label.text = "Taps: %d (OK!)" % tap_count
   Input.vibrate_handheld(40)

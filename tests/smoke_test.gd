@@ -5,7 +5,7 @@ func _fail(msg: String) -> void:
   printerr("FAIL: " + msg)
   quit(1)
 
-func _init() -> void:
+func _initialize() -> void:
   var r = ProjectSettings.get_setting("rendering/renderer/rendering_method")
   if r != "gl_compatibility":
     _fail("Expected gl_compatibility, got: " + str(r))
@@ -21,10 +21,14 @@ func _init() -> void:
     _fail("Could not load test_stage0.tscn")
     return
   var scene := packed.instantiate()
-  get_root().add_child(scene)
+  root.add_child(scene)
+  await process_frame
   scene._on_tap_pressed()
-  if scene.tap_count != 1:
+  if scene.tap_count != 1 or scene._status_label == null:
     _fail("Tap test failed")
+    return
+  if scene._status_label.text != "Taps: 1 (OK!)":
+    _fail("Status label mismatch")
     return
   scene.queue_free()
   print("SMOKE_TEST_PASS")
