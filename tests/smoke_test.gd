@@ -8,7 +8,7 @@ func _fail(msg: String) -> void:
 func _initialize() -> void:
   var r = ProjectSettings.get_setting("rendering/renderer/rendering_method")
   if r != "gl_compatibility":
-    _fail("Expected gl_compatibility, got: " + str(r))
+    _fail("Expected gl_compatibility")
     return
   if int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second")) != 120:
     _fail("Physics ticks must be 120")
@@ -16,20 +16,28 @@ func _initialize() -> void:
   if not bool(ProjectSettings.get_setting("physics/common/physics_interpolation")):
     _fail("Physics interpolation must be enabled")
     return
-  var packed: PackedScene = load("res://scenes/test_stage0.tscn")
+  var packed: PackedScene = load("res://scenes/stage1_main.tscn")
   if packed == null:
-    _fail("Could not load test_stage0.tscn")
+    _fail("Could not load stage1_main.tscn")
     return
-  var scene := packed.instantiate()
-  root.add_child(scene)
+  var w := packed.instantiate()
+  root.add_child(w)
   await process_frame
-  scene._on_tap_pressed()
-  if scene.tap_count != 1 or scene._status_label == null:
-    _fail("Tap test failed")
+  if w.cargo.items.size() != 5:
+    _fail("Expected 5 cargo items")
     return
-  if scene._status_label.text != "Taps: 1 (OK!)":
-    _fail("Status label mismatch")
+  w.set_forced_input(0.0, 1.0)
+  w.stress_mode = true
+  for i in 30:
+    await physics_frame
+  if w.scooter.global_position.z >= -0.2:
+    _fail("Scooter did not accelerate forward")
     return
-  scene.queue_free()
+  w.reset_run()
+  await physics_frame
+  if absf(w.scooter.global_position.z) > 0.2:
+    _fail("Reset failed")
+    return
+  w.queue_free()
   print("SMOKE_TEST_PASS")
   quit(0)
