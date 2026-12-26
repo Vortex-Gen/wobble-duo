@@ -3,6 +3,8 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,7 +14,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: ''
       - name: Install Android Build Tools
         run: |
           yes | sdkmanager --licenses >/dev/null || true
@@ -67,3 +71,12 @@ jobs:
         with:
           name: wobble-duo-debug-apk
           path: build/wobble-duo-debug.apk
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest-debug >/dev/null 2>&1; then
+            gh release upload latest-debug build/wobble-duo-debug.apk --clobber
+          else
+            gh release create latest-debug build/wobble-duo-debug.apk --title "Latest Debug APK" --notes "Debug build for phone live testing" --prerelease
+          fi
