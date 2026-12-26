@@ -6,7 +6,6 @@ const ScooterScript = preload("res://scripts/scooter.gd")
 const CargoScript = preload("res://scripts/cargo_manager.gd")
 const CamScript = preload("res://scripts/chase_camera.gd")
 const HudScript = preload("res://scripts/stage1_hud.gd")
-
 var scooter: RigidBody3D
 var cargo: Node3D
 var cam_rig: Node3D
@@ -84,7 +83,6 @@ func _add_bump(x: float, z: float, w: float) -> void:
   var sm := StandardMaterial3D.new()
   sm.albedo_color = Color(0.95, 0.68, 0.10)
   sm.roughness = 0.6
-  bm_or_cm_unused := true
   cm.material = sm
   mi.mesh = cm
   sb.add_child(mi)
