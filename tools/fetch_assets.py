@@ -1,4 +1,4 @@
-import json, os, sys, tarfile, zipfile, urllib.request
+import json, os, sys, tarfile, time, zipfile, urllib.request
 RAW = "build/raw_assets"
 UA = "WobbleDuoBuilder/1.0"
 
@@ -6,7 +6,7 @@ def dl(url, dest):
   os.makedirs(os.path.dirname(dest), exist_ok=True)
   if os.path.exists(dest) and os.path.getsize(dest) > 512:
     return
-  for i in range(3):
+  for i in range(5):
     try:
       req = urllib.request.Request(url, headers={"User-Agent": UA})
       with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
@@ -15,14 +15,22 @@ def dl(url, dest):
         print(f"OK {dest} ({os.path.getsize(dest)} B)")
         return
     except Exception as e:
-      if i == 2:
+      if i == 4:
         print(f"FAIL {url}: {e}", file=sys.stderr)
         sys.exit(1)
+      time.sleep(2 * (i + 1))
 
 def get_json(url):
-  req = urllib.request.Request(url, headers={"User-Agent": UA})
-  with urllib.request.urlopen(req, timeout=45) as r:
-    return json.loads(r.read().decode("utf-8"))
+  for i in range(5):
+    try:
+      req = urllib.request.Request(url, headers={"User-Agent": UA})
+      with urllib.request.urlopen(req, timeout=45) as r:
+        return json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+      if i == 4:
+        print(f"FAIL {url}: {e}", file=sys.stderr)
+        sys.exit(1)
+      time.sleep(2 * (i + 1))
 
 def unzip(zp, out_dir):
   os.makedirs(out_dir, exist_ok=True)
