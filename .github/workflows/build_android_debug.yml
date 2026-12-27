@@ -62,7 +62,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y blender
           python3 tools/fetch_assets.py
-          blender -b --factory-startup --python tools/optimize_assets.py
+          blender -b --factory-startup --python-exit-code 1 --python tools/optimize_assets.py
       - name: Import, Test & Export APK
         run: |
           G=/tmp/godot-4.8/godot
