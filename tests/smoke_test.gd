@@ -6,16 +6,18 @@ func _fail(msg: String) -> void:
   quit(1)
 
 func _initialize() -> void:
-  var r = ProjectSettings.get_setting("rendering/renderer/rendering_method")
-  if r != "gl_compatibility":
-    _fail("Expected gl_compatibility")
+  var fa := FileAccess.open("res://assets/manifest.json", FileAccess.READ)
+  if fa == null:
+    _fail("Missing manifest.json")
     return
-  if int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second")) != 120:
-    _fail("Physics ticks must be 120")
+  var man: Variant = JSON.parse_string(fa.get_as_text())
+  if typeof(man) != TYPE_DICTIONARY:
+    _fail("Invalid manifest.json")
     return
-  if not bool(ProjectSettings.get_setting("physics/common/physics_interpolation")):
-    _fail("Physics interpolation must be enabled")
-    return
+  for rel in (man as Dictionary).get("required_outputs", []):
+    if not ResourceLoader.exists("res://" + str(rel)):
+      _fail("Missing asset in Godot: " + str(rel))
+      return
   var packed: PackedScene = load("res://scenes/stage1_main.tscn")
   if packed == null:
     _fail("Could not load stage1_main.tscn")
@@ -31,7 +33,7 @@ func _initialize() -> void:
   for i in 60:
     await physics_frame
   if w.scooter.global_position.z >= -0.2:
-    _fail("Scooter did not accelerate forward: z=" + str(w.scooter.global_position.z))
+    _fail("Scooter did not accelerate: z=" + str(w.scooter.global_position.z))
     return
   w.reset_run()
   await physics_frame

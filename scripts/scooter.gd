@@ -5,88 +5,85 @@ var throttle_input: float = 0.0
 var brake_input: float = 0.0
 var steer_input: float = 0.0
 var speed_kmh: float = 0.0
-var _ray_front: RayCast3D
-var _ray_rear: RayCast3D
-var _wheel_front: Node3D
-var _wheel_rear: Node3D
-var _steer_pivot: Node3D
+var _ray_f: RayCast3D
+var _ray_r: RayCast3D
+var _body_vis: Node3D
+var _driver_vis: Node3D
+var _partner_vis: Node3D
+var _tail_mat: StandardMaterial3D
 
 func _ready() -> void:
-  mass = 95.0
+  mass = 235.0
   continuous_cd = true
   can_sleep = false
   collision_layer = 2
   collision_mask = 1 | 4
   center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-  center_of_mass = Vector3(0.0, -0.15, 0.0)
-  var mat := PhysicsMaterial.new()
-  mat.friction = 0.35
-  mat.bounce = 0.05
-  physics_material_override = mat
-  _build_scooter()
+  center_of_mass = Vector3(0.0, 0.22, 0.08)
+  var pm := PhysicsMaterial.new()
+  pm.friction = 0.30
+  pm.bounce = 0.04
+  physics_material_override = pm
+  _build_colliders()
+  _build_visuals()
+  _ray_f = _make_ray(Vector3(0.0, 0.30, -0.66))
+  _ray_r = _make_ray(Vector3(0.0, 0.30, 0.62))
 
-func _add_part(p: Node3D, sz: Vector3, pos: Vector3, col: Color, make_col: bool) -> void:
-  var mi := MeshInstance3D.new()
+func _add_col(sz: Vector3, pos: Vector3) -> void:
+  var cs := CollisionShape3D.new()
+  var bs := BoxShape3D.new()
+  bs.size = sz
+  cs.shape = bs
+  cs.position = pos
+  add_child(cs)
+
+func _build_colliders() -> void:
+  _add_col(Vector3(0.56, 0.26, 1.48), Vector3(0.0, 0.26, 0.0))
+  _add_col(Vector3(0.46, 0.60, 0.26), Vector3(0.0, 0.66, -0.58))
+  _add_col(Vector3(0.76, 0.06, 0.74), Vector3(0.0, 0.54, 0.58))
+  _add_col(Vector3(0.06, 0.07, 0.74), Vector3(-0.36, 0.58, 0.58))
+  _add_col(Vector3(0.06, 0.07, 0.74), Vector3(0.36, 0.58, 0.58))
+  _add_col(Vector3(0.76, 0.07, 0.06), Vector3(0.0, 0.58, 0.93))
+
+func _spawn_glb(path: String, pos: Vector3) -> Node3D:
+  var res: PackedScene = load(path)
+  if res == null:
+    push_error("Missing model: " + path)
+    return Node3D.new()
+  var n := res.instantiate()
+  n.position = pos
+  add_child(n)
+  return n
+
+func _build_visuals() -> void:
+  _body_vis = _spawn_glb("res://assets/ready/models/scooter.glb", Vector3.ZERO)
+  _driver_vis = _spawn_glb("res://assets/ready/models/driver.glb", Vector3(0.0, 0.42, -0.14))
+  _partner_vis = _spawn_glb("res://assets/ready/models/partner.glb", Vector3(0.0, 0.44, 0.16))
+  var hl := SpotLight3D.new()
+  hl.position = Vector3(0.0, 0.84, -0.78)
+  hl.rotation_degrees = Vector3(-10.0, 0.0, 0.0)
+  hl.light_color = Color(1.0, 0.93, 0.78)
+  hl.light_energy = 2.6
+  hl.spot_range = 24.0
+  hl.spot_angle = 36.0
+  add_child(hl)
+  var tl := MeshInstance3D.new()
   var bm := BoxMesh.new()
-  bm.size = sz
-  var sm := StandardMaterial3D.new()
-  sm.albedo_color = col
-  sm.roughness = 0.55
-  bm.material = sm
-  mi.mesh = bm
-  mi.position = pos
-  p.add_child(mi)
-  if make_col:
-    var cs := CollisionShape3D.new()
-    var bs := BoxShape3D.new()
-    bs.size = sz
-    cs.shape = bs
-    cs.position = pos
-    p.add_child(cs)
-
-func _make_wheel(pos: Vector3) -> Node3D:
-  var pivot := Node3D.new()
-  pivot.position = pos
-  add_child(pivot)
-  var mi := MeshInstance3D.new()
-  var cm := CylinderMesh.new()
-  cm.top_radius = 0.24
-  cm.bottom_radius = 0.24
-  cm.height = 0.16
-  var sm := StandardMaterial3D.new()
-  sm.albedo_color = Color(0.12, 0.13, 0.16)
-  sm.roughness = 0.85
-  cm.material = sm
-  mi.mesh = cm
-  mi.rotation.z = PI * 0.5
-  pivot.add_child(mi)
-  return pivot
-
-func _build_scooter() -> void:
-  var bc := Color(0.16, 0.62, 0.86)
-  var dc := Color(0.15, 0.18, 0.22)
-  var rc := Color(0.88, 0.52, 0.14)
-  _add_part(self, Vector3(0.56, 0.16, 1.38), Vector3(0.0, 0.24, -0.02), bc, true)
-  _add_part(self, Vector3(0.46, 0.62, 0.24), Vector3(0.0, 0.62, -0.58), bc, true)
-  _add_part(self, Vector3(0.40, 0.18, 0.58), Vector3(0.0, 0.41, -0.08), dc, true)
-  _add_part(self, Vector3(0.96, 0.08, 0.96), Vector3(0.0, 0.46, 0.58), rc, true)
-  _add_part(self, Vector3(0.06, 0.07, 0.96), Vector3(-0.45, 0.535, 0.58), rc, true)
-  _add_part(self, Vector3(0.06, 0.07, 0.96), Vector3(0.45, 0.535, 0.58), rc, true)
-  _add_part(self, Vector3(0.96, 0.07, 0.06), Vector3(0.0, 0.535, 1.03), rc, true)
-  _add_part(self, Vector3(0.96, 0.07, 0.06), Vector3(0.0, 0.535, 0.13), rc, true)
-  _steer_pivot = Node3D.new()
-  _steer_pivot.position = Vector3(0.0, 0.96, -0.60)
-  add_child(_steer_pivot)
-  _add_part(_steer_pivot, Vector3(0.76, 0.06, 0.06), Vector3.ZERO, dc, false)
-  _wheel_front = _make_wheel(Vector3(0.0, 0.02, -0.70))
-  _wheel_rear = _make_wheel(Vector3(0.0, 0.02, 0.66))
-  _ray_front = _make_ray(Vector3(0.0, 0.28, -0.70))
-  _ray_rear = _make_ray(Vector3(0.0, 0.28, 0.66))
+  bm.size = Vector3(0.18, 0.07, 0.05)
+  _tail_mat = StandardMaterial3D.new()
+  _tail_mat.albedo_color = Color(0.85, 0.08, 0.06)
+  _tail_mat.emission_enabled = true
+  _tail_mat.emission = Color(1.0, 0.12, 0.08)
+  _tail_mat.emission_energy_multiplier = 0.8
+  bm.material = _tail_mat
+  tl.mesh = bm
+  tl.position = Vector3(0.0, 0.56, 0.94)
+  add_child(tl)
 
 func _make_ray(pos: Vector3) -> RayCast3D:
   var r := RayCast3D.new()
   r.position = pos
-  r.target_position = Vector3(0.0, -0.62, 0.0)
+  r.target_position = Vector3(0.0, -0.56, 0.0)
   r.collision_mask = 1
   r.enabled = true
   add_child(r)
@@ -96,46 +93,54 @@ func _physics_process(delta: float) -> void:
   var fwd: Vector3 = -global_transform.basis.z
   var right: Vector3 = global_transform.basis.x
   var up: Vector3 = global_transform.basis.y
-  var fwd_speed: float = linear_velocity.dot(fwd)
-  speed_kmh = absf(fwd_speed) * 3.6
-  var grounded := 0
+  var fwd_v: float = linear_velocity.dot(fwd)
+  speed_kmh = absf(fwd_v) * 3.6
+  var loads := [0.0, 0.0]
   for i in 2:
-    var ray: RayCast3D = _ray_front if i == 0 else _ray_rear
-    var whl: Node3D = _wheel_front if i == 0 else _wheel_rear
+    var ray: RayCast3D = _ray_f if i == 0 else _ray_r
     ray.force_raycast_update()
     if ray.is_colliding():
-      grounded += 1
-      var dist: float = ray.global_position.distance_to(ray.get_collision_point())
-      var comp: float = clampf(0.62 - dist, 0.0, 0.55)
-      var pt_vel: Vector3 = linear_velocity + angular_velocity.cross(ray.global_position - global_position)
-      var f_mag: float = clampf(comp * 4200.0 - pt_vel.dot(up) * 340.0, 0.0, 2600.0)
-      apply_force(up * f_mag, ray.global_position - global_position)
-      whl.position.y = 0.28 - dist + 0.24
-    else:
-      whl.position.y = -0.10
-    whl.rotate_x(-fwd_speed * delta / 0.24)
-  _steer_pivot.rotation.y = lerpf(_steer_pivot.rotation.y, steer_input * 0.35, 12.0 * delta)
-  if grounded > 0:
-    if throttle_input > 0.01:
-      var ratio: float = clampf(fwd_speed / max_speed, 0.0, 1.0)
-      apply_central_force(fwd * 1550.0 * throttle_input * (1.0 - ratio * 0.85))
-    elif brake_input > 0.01:
-      if fwd_speed > 0.6:
-        apply_central_force(-fwd * 1750.0 * brake_input)
-      elif fwd_speed > -5.5:
-        apply_central_force(-fwd * 650.0 * brake_input)
-    else:
-      apply_central_force(-fwd * fwd_speed * 28.0)
-    var lat_vel: float = linear_velocity.dot(right)
-    apply_central_force(-right * clampf(lat_vel * 880.0, -2400.0, 2400.0))
-    var s_fac: float = clampf(absf(fwd_speed) / 4.5, 0.2, 1.0)
-    var d_sgn: float = -1.0 if fwd_speed < -0.5 else 1.0
+      var d: float = ray.global_position.distance_to(ray.get_collision_point())
+      var comp: float = clampf(0.56 - d, 0.0, 0.45)
+      var rel: Vector3 = ray.global_position - global_position
+      var pv: Vector3 = linear_velocity + angular_velocity.cross(rel)
+      var k: float = 10500.0 if i == 0 else 12800.0
+      var c: float = 780.0 if i == 0 else 920.0
+      var fn: float = clampf(comp * k - pv.dot(up) * c, 0.0, 5200.0)
+      apply_force(up * fn, rel)
+      loads[i] = fn
+  var rear_patch := Vector3(0.0, -0.10, 0.62)
+  var front_patch := Vector3(0.0, -0.10, -0.66)
+  if loads[1] > 10.0 and throttle_input > 0.01:
+    var ratio: float = clampf(fwd_v / max_speed, 0.0, 1.0)
+    var drv: float = minf(1950.0 * throttle_input * (1.0 - ratio * 0.86), loads[1] * 1.15)
+    apply_force(fwd * drv, global_transform.basis * rear_patch)
+  if (loads[0] + loads[1]) > 10.0:
+    if brake_input > 0.01:
+      var bf: float = minf(2850.0 * brake_input, (loads[0] + loads[1]) * 0.95)
+      if fwd_v > 0.4:
+        apply_force(-fwd * bf * 0.65, global_transform.basis * front_patch)
+        apply_force(-fwd * bf * 0.35, global_transform.basis * rear_patch)
+      elif fwd_v > -5.0:
+        apply_central_force(-fwd * 720.0 * brake_input)
+    elif throttle_input <= 0.01:
+      apply_central_force(-fwd * fwd_v * 32.0)
+    var lat_v: float = linear_velocity.dot(right)
+    var max_lat: float = (loads[0] + loads[1]) * 0.92
+    var lat_f: float = clampf(lat_v * 1400.0, -max_lat, max_lat)
+    apply_central_force(-right * lat_f)
+    var s_fac: float = clampf(absf(fwd_v) / 4.0, 0.22, 1.0)
+    var d_sgn: float = -1.0 if fwd_v < -0.5 else 1.0
     var yaw_v: float = angular_velocity.dot(Vector3.UP)
-    apply_torque(Vector3.UP * (steer_input * d_sgn * 270.0 * s_fac - yaw_v * 145.0))
-  var lean: float = -steer_input * 0.16 * clampf(absf(fwd_speed) / 12.0, 0.0, 1.0)
+    apply_torque(Vector3.UP * (steer_input * d_sgn * 540.0 * s_fac - yaw_v * 290.0))
+  var yaw_r: float = angular_velocity.dot(Vector3.UP)
+  var lean: float = clampf(-atan(fwd_v * yaw_r / 9.81), -0.42, 0.42)
   var t_up: Vector3 = (Vector3.UP + right * lean).normalized()
   var corr: Vector3 = up.cross(t_up)
-  apply_torque(corr * 640.0 - fwd * angular_velocity.dot(fwd) * 135.0 - right * angular_velocity.dot(right) * 55.0)
+  apply_torque(corr * 1350.0 - fwd * angular_velocity.dot(fwd) * 260.0 - right * angular_velocity.dot(right) * 140.0)
+  _tail_mat.emission_energy_multiplier = 4.2 if brake_input > 0.05 else 0.8
+  _driver_vis.rotation.z = lerpf(_driver_vis.rotation.z, steer_input * 0.10, 8.0 * delta)
+  _partner_vis.rotation.z = lerpf(_partner_vis.rotation.z, steer_input * 0.07, 6.0 * delta)
 
 func reset_scooter(pos: Vector3, init_vel: Vector3 = Vector3.ZERO) -> void:
   global_transform = Transform3D(Basis.IDENTITY, pos)

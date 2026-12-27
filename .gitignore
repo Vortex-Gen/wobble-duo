@@ -1,5 +1,6 @@
 .godot/
 build/
+assets/ready/
 *.apk
 *.aab
 *.keystore

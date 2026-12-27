@@ -9,13 +9,13 @@ func spawn_all(s_pos: Vector3) -> void:
       b.queue_free()
   items.clear()
   _offs.clear()
-  _box("DeliveryBox", Vector3(-0.21, 0.65, 0.44), Vector3(0.40, 0.28, 0.42), 2.2, 0.80, 0.06, Color(0.76, 0.56, 0.34), s_pos)
-  _box("Suitcase", Vector3(0.21, 0.64, 0.44), Vector3(0.38, 0.26, 0.42), 3.8, 0.78, 0.08, Color(0.14, 0.58, 0.56), s_pos)
-  _cap("GasCylinder", Vector3(-0.20, 0.71, 0.82), 0.14, 0.40, 6.0, 0.75, 0.08, Color(0.84, 0.22, 0.18), s_pos)
-  _box("WaterCan", Vector3(0.20, 0.67, 0.82), Vector3(0.30, 0.32, 0.30), 4.6, 0.80, 0.05, Color(0.20, 0.56, 0.94), s_pos)
-  _box("PartyCake", Vector3(0.0, 0.90, 0.44), Vector3(0.34, 0.20, 0.34), 1.3, 0.75, 0.12, Color(0.95, 0.52, 0.72), s_pos)
+  _add("DeliveryBox", "res://assets/ready/models/cargo_box.glb", Vector3(-0.18, 0.72, 0.44), Vector3(0.30, 0.30, 0.30), 2.4, 0.82, 0.04, false, s_pos)
+  _add("MiniFridge", "res://assets/ready/models/cargo_fridge.glb", Vector3(0.18, 0.85, 0.46), Vector3(0.30, 0.54, 0.30), 6.2, 0.80, 0.04, false, s_pos)
+  _add("GasCylinder", "res://assets/ready/models/cargo_cylinder.glb", Vector3(-0.18, 0.82, 0.78), Vector3(0.30, 0.50, 0.30), 14.2, 0.78, 0.05, true, s_pos)
+  _add("WaterCan", "res://assets/ready/models/cargo_watercan.glb", Vector3(0.18, 0.77, 0.78), Vector3(0.28, 0.38, 0.28), 16.0, 0.80, 0.03, true, s_pos)
+  _add("PartyCake", "res://assets/ready/models/cargo_cake.glb", Vector3(-0.18, 0.99, 0.44), Vector3(0.28, 0.20, 0.28), 1.8, 0.76, 0.06, true, s_pos)
 
-func _body(id: String, off: Vector3, m: float, fr: float, bn: float, sp: Vector3) -> RigidBody3D:
+func _add(id: String, path: String, off: Vector3, sz: Vector3, m: float, fr: float, bn: float, cyl: bool, sp: Vector3) -> void:
   var rb := RigidBody3D.new()
   rb.name = id
   rb.mass = m
@@ -28,46 +28,27 @@ func _body(id: String, off: Vector3, m: float, fr: float, bn: float, sp: Vector3
   pm.bounce = bn
   rb.physics_material_override = pm
   rb.position = sp + off
+  var res: PackedScene = load(path)
+  if res == null:
+    push_error("Missing cargo model: " + path)
+  else:
+    var vis: Node3D = res.instantiate()
+    vis.position = Vector3(0.0, -sz.y * 0.5, 0.0)
+    rb.add_child(vis)
+  var cs := CollisionShape3D.new()
+  if cyl:
+    var cp := CylinderShape3D.new()
+    cp.radius = sz.x * 0.5
+    cp.height = sz.y
+    cs.shape = cp
+  else:
+    var bs := BoxShape3D.new()
+    bs.size = sz
+    cs.shape = bs
+  rb.add_child(cs)
   add_child(rb)
   items.append(rb)
   _offs.append(off)
-  return rb
-
-func _box(id: String, off: Vector3, sz: Vector3, m: float, fr: float, bn: float, c: Color, sp: Vector3) -> void:
-  var rb := _body(id, off, m, fr, bn, sp)
-  var mi := MeshInstance3D.new()
-  var bm := BoxMesh.new()
-  bm.size = sz
-  var sm := StandardMaterial3D.new()
-  sm.albedo_color = c
-  sm.roughness = 0.5
-  bm.material = sm
-  mi.mesh = bm
-  rb.add_child(mi)
-  var cs := CollisionShape3D.new()
-  var bs := BoxShape3D.new()
-  bs.size = sz
-  cs.shape = bs
-  rb.add_child(cs)
-
-func _cap(id: String, off: Vector3, r: float, h: float, m: float, fr: float, bn: float, c: Color, sp: Vector3) -> void:
-  var rb := _body(id, off, m, fr, bn, sp)
-  var mi := MeshInstance3D.new()
-  var cm := CapsuleMesh.new()
-  cm.radius = r
-  cm.height = h
-  var sm := StandardMaterial3D.new()
-  sm.albedo_color = c
-  sm.roughness = 0.45
-  cm.material = sm
-  mi.mesh = cm
-  rb.add_child(mi)
-  var cs := CollisionShape3D.new()
-  var cp := CapsuleShape3D.new()
-  cp.radius = r
-  cp.height = h
-  cs.shape = cp
-  rb.add_child(cs)
 
 func reset_cargo(s_pos: Vector3, vel: Vector3 = Vector3.ZERO) -> void:
   for i in items.size():

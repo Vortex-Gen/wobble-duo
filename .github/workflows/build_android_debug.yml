@@ -53,6 +53,16 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+      - name: Cache Raw Assets
+        uses: actions/cache@v4
+        with:
+          path: build/raw_assets
+          key: raw-assets-v2-${{ hashFiles('assets/manifest.json') }}
+      - name: Fetch & Optimize 3D Assets
+        run: |
+          sudo apt-get update && sudo apt-get install -y blender
+          python3 tools/fetch_assets.py
+          blender -b --factory-startup --python tools/optimize_assets.py
       - name: Import, Test & Export APK
         run: |
           G=/tmp/godot-4.8/godot
@@ -61,7 +71,7 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
           $G --headless --path . --import --quit 2>&1 | tee import.log || $G --headless --path . --import --quit 2>&1 | tee import.log
           if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" import.log; then exit 1; fi
-          $G --headless --path . --script res://tests/smoke_test.gd 2>&1 | tee test.log
+          $G --headless --path . --fixed-fps 120 --script res://tests/smoke_test.gd 2>&1 | tee test.log
           grep -q "SMOKE_TEST_PASS" test.log
           if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" test.log; then exit 1; fi
           $G --headless --path . --fixed-fps 120 --script res://tests/stress_test.gd 2>&1 | tee stress.log
