@@ -151,7 +151,7 @@ func _physics_process(delta: float) -> void:
     if not scooter.global_position.is_finite() or scooter.global_position.y < -2.0 or absf(scooter.global_position.x) > 13.0:
       reset_run()
     cargo.clamp_out_of_bounds()
-  var left := cargo.count_on_rack(scooter.global_position)
+  var left: int = cargo.count_on_rack(scooter.global_position)
   hud.update_hud(scooter.speed_kmh, left, -scooter.global_position.z, -GOAL_Z)
 
 func _on_goal_entered(body: Node3D) -> void:
