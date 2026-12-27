@@ -16,11 +16,12 @@ func _initialize() -> void:
     return
   for rel in (man as Dictionary).get("required_outputs", []):
     var p: String = "res://" + str(rel)
-    if not ResourceLoader.exists(p):
-      _fail("Not imported: " + p)
-      return
-    if load(p) == null:
-      _fail("Load returned null: " + p)
+    if p.ends_with(".json"):
+      if not FileAccess.file_exists(p):
+        _fail("Missing json: " + p)
+        return
+    elif not ResourceLoader.exists(p) or load(p) == null:
+      _fail("Unloadable asset: " + p)
       return
   var packed: PackedScene = load("res://scenes/stage1_main.tscn")
   if packed == null:

@@ -28,16 +28,16 @@ func _setup_sky_light() -> void:
   env.background_mode = Environment.BG_SKY
   var sky := Sky.new()
   var ps := ProceduralSkyMaterial.new()
-  ps.sky_top_color = Color(0.22, 0.46, 0.80)
-  ps.sky_horizon_color = Color(0.84, 0.78, 0.70)
-  ps.ground_bottom_color = Color(0.22, 0.20, 0.18)
-  ps.ground_horizon_color = Color(0.45, 0.42, 0.38)
+  ps.sky_top_color = Color(0.14, 0.42, 0.86)
+  ps.sky_horizon_color = Color(0.58, 0.78, 0.96)
+  ps.ground_bottom_color = Color(0.20, 0.22, 0.20)
+  ps.ground_horizon_color = Color(0.52, 0.56, 0.60)
   sky.sky_material = ps
   env.sky = sky
   env.tonemap_mode = Environment.TONE_MAPPER_ACES
-  env.tonemap_exposure = 0.90
+  env.tonemap_exposure = 0.78
   env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-  env.ambient_light_energy = 0.34
+  env.ambient_light_energy = 0.26
   env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
   env.fog_enabled = true
   env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
@@ -48,9 +48,9 @@ func _setup_sky_light() -> void:
   var sun := DirectionalLight3D.new()
   sun.rotation_degrees = Vector3(-38.0, 32.0, 0.0)
   sun.light_color = Color(1.0, 0.93, 0.82)
-  sun.light_energy = 1.45
+  sun.light_energy = 1.35
   sun.shadow_enabled = true
-  sun.shadow_bias = 0.04
+  sun.shadow_bias = 0.035
   sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
   sun.directional_shadow_max_distance = 55.0
   add_child(sun)
@@ -97,8 +97,8 @@ func _add_bump(x: float, z: float, w: float) -> void:
   add_child(sb)
 
 func _build_road_and_walls(goal_z: float) -> void:
-  var rmat := _pbr_mat("asphalt", Vector3(5.0, 130.0, 1.0), Color(0.48, 0.50, 0.52))
-  var pmat := _pbr_mat("pavement", Vector3(2.0, 95.0, 1.0), Color(0.75, 0.74, 0.70))
+  var rmat := _pbr_mat("asphalt", Vector3(5.0, 130.0, 1.0), Color(0.68, 0.70, 0.72))
+  var pmat := _pbr_mat("pavement", Vector3(2.0, 95.0, 1.0), Color(0.68, 0.66, 0.62))
   var wmat := StandardMaterial3D.new()
   wmat.albedo_color = Color(0.68, 0.60, 0.50)
   var ymat := StandardMaterial3D.new()

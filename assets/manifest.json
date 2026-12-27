@@ -1,7 +1,9 @@
 {
-  "version": 3,
+  "version": 4,
   "sources": [
-    {"id": "riders", "url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/Universal-Base-Characters-Standard.zip", "author": "Quaternius", "license": "CC0-1.0"},
+    {"id": "scooter_cat", "url": "https://mint.gg/free-3d-models/catalog.json", "author": "Mint.gg", "license": "CC0-1.0"},
+    {"id": "driver", "url": "https://raw.githubusercontent.com/LuanDucate/Ducz.CharacterCreator/HEAD/public/models/Male/Casual_Hoodie.glb", "author": "Quaternius", "license": "CC0-1.0"},
+    {"id": "partner", "url": "https://raw.githubusercontent.com/LuanDucate/Ducz.CharacterCreator/HEAD/public/models/Female/Casual.glb", "author": "Quaternius", "license": "CC0-1.0"},
     {"id": "furniture", "url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_furniture-kit.zip", "author": "Kenney", "license": "CC0-1.0"},
     {"id": "food", "url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_food-kit.zip", "author": "Kenney", "license": "CC0-1.0"},
     {"id": "nature", "url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_nature-kit.zip", "author": "Kenney", "license": "CC0-1.0"},
@@ -30,6 +32,8 @@
     "assets/ready/tex/asphalt_arm.jpg",
     "assets/ready/tex/pavement_diff.jpg",
     "assets/ready/tex/pavement_nor.jpg",
-    "assets/ready/tex/pavement_arm.jpg"
+    "assets/ready/tex/pavement_arm.jpg",
+    "assets/ready/scooter_anchors.json",
+    "assets/splash.png"
   ]
 }

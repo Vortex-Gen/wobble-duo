@@ -1,16 +1,14 @@
 extends RigidBody3D
 
+signal big_bump(intensity: float)
 @export var max_speed: float = 17.5
 var throttle_input: float = 0.0
 var brake_input: float = 0.0
 var steer_input: float = 0.0
 var speed_kmh: float = 0.0
+var rack_y: float = 0.74
 var _ray_f: RayCast3D
 var _ray_r: RayCast3D
-var _body_vis: Node3D
-var _fork: Node3D
-var _wheel_f: Node3D
-var _wheel_r: Node3D
 var _driver_vis: Node3D
 var _partner_vis: Node3D
 var _tail_mat: StandardMaterial3D
@@ -28,10 +26,19 @@ func _ready() -> void:
   pm.friction = 0.30
   pm.bounce = 0.04
   physics_material_override = pm
+  var anc := _load_anchors()
+  rack_y = float(anc.get("rack_y", 0.74))
   _build_colliders()
-  _build_visuals()
+  _build_visuals(anc)
   _ray_f = _make_ray(Vector3(0.0, 0.30, -0.68))
   _ray_r = _make_ray(Vector3(0.0, 0.30, 0.62))
+
+func _load_anchors() -> Dictionary:
+  var fb := {"driver_y": 0.72, "partner_y": 0.76, "rack_y": 0.74}
+  var fa := FileAccess.open("res://assets/ready/scooter_anchors.json", FileAccess.READ)
+  if fa == null: return fb
+  var d: Variant = JSON.parse_string(fa.get_as_text())
+  return d if typeof(d) == TYPE_DICTIONARY else fb
 
 func _add_col(sz: Vector3, pos: Vector3) -> void:
   var cs := CollisionShape3D.new()
@@ -44,10 +51,10 @@ func _add_col(sz: Vector3, pos: Vector3) -> void:
 func _build_colliders() -> void:
   _add_col(Vector3(0.50, 0.24, 1.44), Vector3(0.0, 0.26, 0.0))
   _add_col(Vector3(0.44, 0.56, 0.24), Vector3(0.0, 0.64, -0.52))
-  _add_col(Vector3(0.72, 0.05, 0.68), Vector3(0.0, 0.54, 0.58))
-  _add_col(Vector3(0.05, 0.04, 0.68), Vector3(-0.34, 0.57, 0.58))
-  _add_col(Vector3(0.05, 0.04, 0.68), Vector3(0.34, 0.57, 0.58))
-  _add_col(Vector3(0.72, 0.04, 0.05), Vector3(0.0, 0.57, 0.90))
+  _add_col(Vector3(0.64, 0.04, 0.60), Vector3(0.0, rack_y - 0.02, 0.66))
+  _add_col(Vector3(0.04, 0.04, 0.60), Vector3(-0.30, rack_y + 0.01, 0.66))
+  _add_col(Vector3(0.04, 0.04, 0.60), Vector3(0.30, rack_y + 0.01, 0.66))
+  _add_col(Vector3(0.64, 0.04, 0.04), Vector3(0.0, rack_y + 0.01, 0.94))
 
 func _spawn_glb(path: String, pos: Vector3) -> Node3D:
   var res: PackedScene = load(path)
@@ -59,24 +66,23 @@ func _spawn_glb(path: String, pos: Vector3) -> Node3D:
   add_child(n)
   return n
 
-func _build_visuals() -> void:
-  _body_vis = _spawn_glb("res://assets/ready/models/scooter.glb", Vector3.ZERO)
-  _fork = _body_vis.find_child("FrontFork", true, false)
-  _wheel_f = _body_vis.find_child("WheelFront", true, false)
-  _wheel_r = _body_vis.find_child("WheelRear", true, false)
-  _driver_vis = _spawn_glb("res://assets/ready/models/driver.glb", Vector3(0.0, 0.34, 0.06))
-  _partner_vis = _spawn_glb("res://assets/ready/models/partner.glb", Vector3(0.0, 0.38, 0.34))
+func _build_visuals(anc: Dictionary) -> void:
+  _spawn_glb("res://assets/ready/models/scooter.glb", Vector3.ZERO)
+  var dy: float = float(anc.get("driver_y", 0.72)) - 0.04
+  var py: float = float(anc.get("partner_y", 0.76)) - 0.04
+  _driver_vis = _spawn_glb("res://assets/ready/models/driver.glb", Vector3(0.0, dy, -0.10))
+  _partner_vis = _spawn_glb("res://assets/ready/models/partner.glb", Vector3(0.0, py, 0.20))
   var hl := SpotLight3D.new()
-  hl.position = Vector3(0.0, 0.84, -0.66)
+  hl.position = Vector3(0.0, 0.92, -0.68)
   hl.rotation_degrees = Vector3(-10.0, 0.0, 0.0)
-  hl.light_color = Color(1.0, 0.93, 0.78)
-  hl.light_energy = 2.4
-  hl.spot_range = 24.0
-  hl.spot_angle = 36.0
+  hl.light_color = Color(1.0, 0.94, 0.80)
+  hl.light_energy = 2.0
+  hl.spot_range = 22.0
+  hl.spot_angle = 35.0
   add_child(hl)
   var tl := MeshInstance3D.new()
   var bm := BoxMesh.new()
-  bm.size = Vector3(0.18, 0.06, 0.05)
+  bm.size = Vector3(0.16, 0.05, 0.04)
   _tail_mat = StandardMaterial3D.new()
   _tail_mat.albedo_color = Color(0.85, 0.08, 0.06)
   _tail_mat.emission_enabled = true
@@ -84,7 +90,7 @@ func _build_visuals() -> void:
   _tail_mat.emission_energy_multiplier = 0.8
   bm.material = _tail_mat
   tl.mesh = bm
-  tl.position = Vector3(0.0, 0.48, 0.76)
+  tl.position = Vector3(0.0, 0.56, 0.92)
   add_child(tl)
 
 func _make_ray(pos: Vector3) -> RayCast3D:
@@ -115,7 +121,8 @@ func _physics_process(delta: float) -> void:
       var c: float = 480.0 if i == 0 else 540.0
       var fn: float = clampf(comp * k - pv.dot(up) * c, 0.0, 5200.0)
       if fn - _prev_load[i] > 1100.0 and fwd_v > 8.5:
-        fn += 580.0
+        fn += 620.0
+        big_bump.emit(clampf((fn - _prev_load[i]) / 2400.0, 0.3, 1.0))
       apply_force(up * fn, rel)
       loads[i] = fn
     _prev_load[i] = loads[i]
@@ -149,14 +156,8 @@ func _physics_process(delta: float) -> void:
   var corr: Vector3 = up.cross(t_up)
   apply_torque(corr * 1350.0 - fwd * angular_velocity.dot(fwd) * 260.0 - right * angular_velocity.dot(right) * 140.0)
   _tail_mat.emission_energy_multiplier = 4.2 if brake_input > 0.05 else 0.8
-  if _fork: _fork.rotation.y = lerpf(_fork.rotation.y, steer_input * 0.36, 12.0 * delta)
-  if _wheel_f: _wheel_f.rotate_x(-fwd_v * delta / 0.22)
-  if _wheel_r: _wheel_r.rotate_x(-fwd_v * delta / 0.22)
-  var bump_bob: float = clampf((loads[0] + loads[1] - 2700.0) * 0.000018, -0.04, 0.05)
-  _driver_vis.position.y = lerpf(_driver_vis.position.y, 0.34 - bump_bob, 14.0 * delta)
-  _partner_vis.position.y = lerpf(_partner_vis.position.y, 0.38 - bump_bob * 1.2, 12.0 * delta)
-  _driver_vis.rotation.z = lerpf(_driver_vis.rotation.z, steer_input * 0.12, 8.0 * delta)
-  _partner_vis.rotation.z = lerpf(_partner_vis.rotation.z, steer_input * 0.09, 6.0 * delta)
+  _driver_vis.rotation.z = lerpf(_driver_vis.rotation.z, steer_input * 0.14, 8.0 * delta)
+  _partner_vis.rotation.z = lerpf(_partner_vis.rotation.z, steer_input * 0.10, 6.0 * delta)
 
 func reset_scooter(pos: Vector3, init_vel: Vector3 = Vector3.ZERO) -> void:
   global_transform = Transform3D(Basis.IDENTITY, pos)
