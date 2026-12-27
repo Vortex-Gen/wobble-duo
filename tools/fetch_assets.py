@@ -1,4 +1,4 @@
-import json, os, sys, tarfile, time, zipfile, urllib.request
+import json, os, sys, time, zipfile, urllib.request
 RAW = "build/raw_assets"
 UA = "WobbleDuoBuilder/1.0"
 
@@ -37,11 +37,6 @@ def unzip(zp, out_dir):
   with zipfile.ZipFile(zp, "r") as z:
     z.extractall(out_dir)
 
-def untar(tp, out_dir):
-  os.makedirs(out_dir, exist_ok=True)
-  with tarfile.open(tp, "r:gz") as t:
-    t.extractall(out_dir)
-
 def fetch_ph_tex(aid, prefix):
   data = get_json(f"https://api.polyhaven.com/files/{aid}")
   for k, suf in [("Diffuse", "diff"), ("nor_gl", "nor"), ("arm", "arm")]:
@@ -49,10 +44,6 @@ def fetch_ph_tex(aid, prefix):
       print(f"Missing PolyHaven {aid}/{k}", file=sys.stderr)
       sys.exit(1)
     dl(data[k]["1k"]["jpg"]["url"], f"{RAW}/tex/{prefix}_{suf}.jpg")
-
-def fetch_ph_sky(aid):
-  data = get_json(f"https://api.polyhaven.com/files/{aid}")
-  dl(data["hdri"]["1k"]["hdr"]["url"], f"{RAW}/sky/daylight_1k.hdr")
 
 def walk_glbs(obj, out):
   if isinstance(obj, str) and obj.endswith(".glb"):
@@ -89,8 +80,6 @@ def main():
   with open("assets/manifest.json") as f:
     man = json.load(f)
   urls = {s["id"]: s["url"] for s in man["sources"]}
-  dl(urls["scooter"], f"{RAW}/zips/scooter.tgz")
-  untar(f"{RAW}/zips/scooter.tgz", f"{RAW}/scooter")
   for k in ["riders", "furniture", "food", "nature"]:
     zp = f"{RAW}/zips/{k}.zip"
     dl(urls[k], zp)
@@ -98,7 +87,6 @@ def main():
   fetch_buildings()
   fetch_ph_tex("asphalt_02", "asphalt")
   fetch_ph_tex("concrete_pavement", "pavement")
-  fetch_ph_sky("hausdorf_clear_sky")
   print("FETCH_ASSETS_PASS")
 
 if __name__ == "__main__":

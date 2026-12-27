@@ -1,15 +1,13 @@
 {
-  "version": 2,
+  "version": 3,
   "sources": [
-    {"id": "scooter", "url": "https://registry.npmjs.org/munim-maps-vehicles/-/munim-maps-vehicles-0.5.0.tgz", "author": "Munim Technologies", "license": "Apache-2.0"},
     {"id": "riders", "url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/Universal-Base-Characters-Standard.zip", "author": "Quaternius", "license": "CC0-1.0"},
     {"id": "furniture", "url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_furniture-kit.zip", "author": "Kenney", "license": "CC0-1.0"},
     {"id": "food", "url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_food-kit.zip", "author": "Kenney", "license": "CC0-1.0"},
     {"id": "nature", "url": "https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_nature-kit.zip", "author": "Kenney", "license": "CC0-1.0"},
     {"id": "buildings", "url": "https://raw.githubusercontent.com/Touhid-HZ/shooter-asset-library/main/assets/manifest.json", "author": "Kenney", "license": "CC0-1.0"},
     {"id": "asphalt", "url": "https://api.polyhaven.com/files/asphalt_02", "author": "Rob Tuytel", "license": "CC0-1.0"},
-    {"id": "pavement", "url": "https://api.polyhaven.com/files/concrete_pavement", "author": "Charlotte Baglioni", "license": "CC0-1.0"},
-    {"id": "sky", "url": "https://api.polyhaven.com/files/hausdorf_clear_sky", "author": "Poly Haven", "license": "CC0-1.0"}
+    {"id": "pavement", "url": "https://api.polyhaven.com/files/concrete_pavement", "author": "Charlotte Baglioni", "license": "CC0-1.0"}
   ],
   "required_outputs": [
     "assets/ready/models/scooter.glb",
@@ -32,7 +30,6 @@
     "assets/ready/tex/asphalt_arm.jpg",
     "assets/ready/tex/pavement_diff.jpg",
     "assets/ready/tex/pavement_nor.jpg",
-    "assets/ready/tex/pavement_arm.jpg",
-    "assets/ready/sky/daylight_1k.hdr"
+    "assets/ready/tex/pavement_arm.jpg"
   ]
 }

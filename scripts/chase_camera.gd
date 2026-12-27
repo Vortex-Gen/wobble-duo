@@ -9,14 +9,14 @@ func _ready() -> void:
   var sp := SphereShape3D.new()
   sp.radius = 0.25
   _arm.shape = sp
-  _arm.spring_length = 5.6
+  _arm.spring_length = 3.35
   _arm.margin = 0.2
   _arm.collision_mask = 1
-  _arm.position = Vector3(0.0, 1.48, 0.0)
-  _arm.rotation.x = -0.22
+  _arm.position = Vector3(0.0, 1.38, 0.0)
+  _arm.rotation.x = -0.15
   add_child(_arm)
   _cam = Camera3D.new()
-  _cam.fov = 62.0
+  _cam.fov = 58.0
   _cam.current = true
   _arm.add_child(_cam)
 
@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
   var spd: float = 0.0
   if target is RigidBody3D:
     spd = (target as RigidBody3D).linear_velocity.length()
-  _cam.fov = lerpf(_cam.fov, 62.0 + clampf(spd / 21.0, 0.0, 1.0) * 8.0, 4.0 * delta)
+  _cam.fov = lerpf(_cam.fov, 58.0 + clampf(spd / 17.5, 0.0, 1.0) * 8.0, 4.0 * delta)
   if _cam.global_position.y < 0.65:
     _cam.global_position.y = 0.65
 

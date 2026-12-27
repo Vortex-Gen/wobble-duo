@@ -9,11 +9,11 @@ func spawn_all(s_pos: Vector3) -> void:
       b.queue_free()
   items.clear()
   _offs.clear()
-  _add("DeliveryBox", "res://assets/ready/models/cargo_box.glb", Vector3(-0.18, 0.72, 0.44), Vector3(0.30, 0.30, 0.30), 2.4, 0.82, 0.04, false, s_pos)
-  _add("MiniFridge", "res://assets/ready/models/cargo_fridge.glb", Vector3(0.18, 0.85, 0.46), Vector3(0.30, 0.54, 0.30), 6.2, 0.80, 0.04, false, s_pos)
-  _add("GasCylinder", "res://assets/ready/models/cargo_cylinder.glb", Vector3(-0.18, 0.82, 0.78), Vector3(0.30, 0.50, 0.30), 14.2, 0.78, 0.05, true, s_pos)
-  _add("WaterCan", "res://assets/ready/models/cargo_watercan.glb", Vector3(0.18, 0.77, 0.78), Vector3(0.28, 0.38, 0.28), 16.0, 0.80, 0.03, true, s_pos)
-  _add("PartyCake", "res://assets/ready/models/cargo_cake.glb", Vector3(-0.18, 0.99, 0.44), Vector3(0.28, 0.20, 0.28), 1.8, 0.76, 0.06, true, s_pos)
+  _add("DeliveryBox", "res://assets/ready/models/cargo_box.glb", Vector3(-0.18, 0.72, 0.44), Vector3(0.30, 0.30, 0.30), 2.4, 0.62, 0.08, false, s_pos)
+  _add("MiniFridge", "res://assets/ready/models/cargo_fridge.glb", Vector3(0.18, 0.85, 0.46), Vector3(0.30, 0.54, 0.30), 6.2, 0.60, 0.08, false, s_pos)
+  _add("GasCylinder", "res://assets/ready/models/cargo_cylinder.glb", Vector3(-0.18, 0.82, 0.78), Vector3(0.30, 0.50, 0.30), 14.2, 0.58, 0.08, true, s_pos)
+  _add("WaterCan", "res://assets/ready/models/cargo_watercan.glb", Vector3(0.18, 0.77, 0.78), Vector3(0.28, 0.38, 0.28), 16.0, 0.62, 0.06, true, s_pos)
+  _add("PartyCake", "res://assets/ready/models/cargo_cake.glb", Vector3(-0.18, 0.99, 0.44), Vector3(0.28, 0.20, 0.28), 1.8, 0.58, 0.10, true, s_pos)
 
 func _add(id: String, path: String, off: Vector3, sz: Vector3, m: float, fr: float, bn: float, cyl: bool, sp: Vector3) -> void:
   var rb := RigidBody3D.new()

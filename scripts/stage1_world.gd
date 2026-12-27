@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
     scooter.brake_input = 1.0 if brk else 0.0
     if Input.is_key_pressed(KEY_R):
       reset_run()
-    if not scooter.global_position.is_finite() or scooter.global_position.y < -2.0 or absf(scooter.global_position.x) > 13.0:
+    if not scooter.global_position.is_finite() or scooter.global_position.y < -2.0 or absf(scooter.global_position.x) > 8.0:
       reset_run()
     cargo.clamp_out_of_bounds()
   var left: int = cargo.count_on_rack(scooter.global_position)
