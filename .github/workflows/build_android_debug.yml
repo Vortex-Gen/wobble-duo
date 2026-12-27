@@ -66,13 +66,15 @@ jobs:
       - name: Import, Test & Export APK
         run: |
           G=/tmp/godot-4.8/godot
+          set -o pipefail
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
           chk() { if grep -qE "$1" "$2"; then grep -nE "$1" "$2"; exit 1; fi; }
-          $G --headless --path . --import --quit 2>&1 | tee import.log || $G --headless --path . --import --quit 2>&1 | tee import.log
+          $G --headless --path . --import 2>&1 | tee import1.log || true
+          $G --headless --path . --import 2>&1 | tee import.log
           chk "SCRIPT ERROR|Parse Error|Failed to load|Error importing" import.log
-          $G --headless --path . --fixed-fps 120 --script res://tests/smoke_test.gd 2>&1 | tee test.log
+          $G --headless --path . --fixed-fps 120 --script res://tests/smoke_test.gd 2>&1 | tee test.log || { grep -iE "error|fail|scooter" import.log | head -n 30 || true; cat assets/ready/models/scooter.glb.import || true; exit 1; }
           grep -q "SMOKE_TEST_PASS" test.log
           chk "SCRIPT ERROR|Parse Error|ERROR:" test.log
           $G --headless --path . --fixed-fps 120 --script res://tests/stress_test.gd 2>&1 | tee stress.log
