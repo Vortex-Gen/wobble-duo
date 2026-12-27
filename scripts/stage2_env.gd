@@ -35,7 +35,7 @@ func _setup_sky_light() -> void:
   env.ambient_light_sky_contribution = 0.85
   env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
   env.fog_enabled = true
-  env.fog_mode = Environment.FOG_EXPONENTIAL
+  env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
   env.fog_light_color = Color(0.78, 0.84, 0.90)
   env.fog_density = 0.0022
   we.environment = env
