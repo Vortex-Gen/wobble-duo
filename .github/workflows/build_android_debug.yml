@@ -67,6 +67,8 @@ jobs:
         run: |
           G=/tmp/godot-4.8/godot
           set -o pipefail
+          touch build/.gdignore
+          ls -la assets/ready/models/
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
@@ -74,7 +76,7 @@ jobs:
           $G --headless --path . --import 2>&1 | tee import1.log || true
           $G --headless --path . --import 2>&1 | tee import.log
           chk "SCRIPT ERROR|Parse Error|Failed to load|Error importing" import.log
-          $G --headless --path . --fixed-fps 120 --script res://tests/smoke_test.gd 2>&1 | tee test.log || { grep -iE "error|fail|scooter" import.log | head -n 30 || true; cat assets/ready/models/scooter.glb.import || true; exit 1; }
+          $G --headless --path . --fixed-fps 120 --script res://tests/smoke_test.gd 2>&1 | tee test.log || { grep -iE "error|fail|scooter|glb" import1.log import.log | head -n 40 || true; ls -la assets/ready/models/ || true; exit 1; }
           grep -q "SMOKE_TEST_PASS" test.log
           chk "SCRIPT ERROR|Parse Error|ERROR:" test.log
           $G --headless --path . --fixed-fps 120 --script res://tests/stress_test.gd 2>&1 | tee stress.log
