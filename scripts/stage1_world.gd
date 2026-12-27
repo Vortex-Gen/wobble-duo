@@ -1,7 +1,7 @@
 extends Node3D
 
 const GOAL_Z := -220.0
-const SPAWN_POS := Vector3(0.0, 0.48, 0.0)
+const SPAWN_POS := Vector3(0.0, 0.28, 0.0)
 const ScooterScript = preload("res://scripts/scooter.gd")
 const CargoScript = preload("res://scripts/cargo_manager.gd")
 const CamScript = preload("res://scripts/chase_camera.gd")

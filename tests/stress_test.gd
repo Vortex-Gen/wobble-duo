@@ -18,7 +18,7 @@ func _initialize() -> void:
     var sx: float = rng.randf_range(-5.5, 5.5)
     var sz: float = rng.randf_range(-205.0, -5.0)
     var spd: float = rng.randf_range(14.0, 21.0)
-    w.reset_run_at(Vector3(sx, 0.48, sz), Vector3(0.0, 0.0, -spd))
+    w.reset_run_at(Vector3(sx, 0.28, sz), Vector3(0.0, 0.0, -spd))
     w.set_forced_input(rng.randf_range(-1.0, 1.0), 1.0)
     for t in 30:
       await physics_frame

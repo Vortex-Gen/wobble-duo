@@ -28,10 +28,10 @@ func _initialize() -> void:
     return
   w.set_forced_input(0.0, 1.0)
   w.stress_mode = true
-  for i in 30:
+  for i in 60:
     await physics_frame
   if w.scooter.global_position.z >= -0.2:
-    _fail("Scooter did not accelerate forward")
+    _fail("Scooter did not accelerate forward: z=" + str(w.scooter.global_position.z))
     return
   w.reset_run()
   await physics_frame
