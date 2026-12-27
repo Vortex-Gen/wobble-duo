@@ -15,8 +15,9 @@ func _initialize() -> void:
     _fail("Invalid manifest.json")
     return
   for rel in (man as Dictionary).get("required_outputs", []):
-    if not ResourceLoader.exists("res://" + str(rel)):
-      _fail("Missing asset in Godot: " + str(rel))
+    var p: String = "res://" + str(rel)
+    if not ResourceLoader.exists(p) or load(p) == null:
+      _fail("Unloadable asset: " + p)
       return
   var packed: PackedScene = load("res://scenes/stage1_main.tscn")
   if packed == null:

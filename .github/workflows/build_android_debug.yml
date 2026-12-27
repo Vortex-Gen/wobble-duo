@@ -69,16 +69,17 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          chk() { if grep -qE "$1" "$2"; then grep -nE "$1" "$2"; exit 1; fi; }
           $G --headless --path . --import --quit 2>&1 | tee import.log || $G --headless --path . --import --quit 2>&1 | tee import.log
-          if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" import.log; then exit 1; fi
+          chk "SCRIPT ERROR|Parse Error|Failed to load|Error importing" import.log
           $G --headless --path . --fixed-fps 120 --script res://tests/smoke_test.gd 2>&1 | tee test.log
           grep -q "SMOKE_TEST_PASS" test.log
-          if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" test.log; then exit 1; fi
+          chk "SCRIPT ERROR|Parse Error|ERROR:" test.log
           $G --headless --path . --fixed-fps 120 --script res://tests/stress_test.gd 2>&1 | tee stress.log
           grep -q "STRESS_TEST_PASS" stress.log
-          if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" stress.log; then exit 1; fi
+          chk "SCRIPT ERROR|Parse Error|ERROR:" stress.log
           $G --headless --path . --export-debug "Android Debug" build/wobble-duo-debug.apk 2>&1 | tee export.log
-          if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" export.log; then exit 1; fi
+          chk "SCRIPT ERROR|Parse Error|Failed to load|Cannot export" export.log
           test -s build/wobble-duo-debug.apk
       - uses: actions/upload-artifact@v4
         with:
